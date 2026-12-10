@@ -40,9 +40,9 @@ jobs:
       - name: update dependencies
         run: |
           bundle config set frozen false
-          bundle update
           gem install bundler --cooldown 7 --no-document
           bundle update --bundler="$(ruby -e 'print Gem::Specification.find_all_by_name("bundler").max.version')"
+          bundle update
       - name: set current date
         id: date
         run: |
