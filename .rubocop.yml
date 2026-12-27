@@ -15,7 +15,7 @@ AllCops:
     - spec/**/*.rb
   NewCops: enable
   SuggestExtensions: false
-  TargetRubyVersion: 4.0
+  TargetRubyVersion: 4.1
 
 Layout/LineLength:
   Enabled: false
