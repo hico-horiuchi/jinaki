@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "0 0 * * 0"
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   preparation:
     runs-on: ubuntu-latest
@@ -15,9 +17,17 @@ jobs:
           persist-credentials: false
       - name: set latest ruby version
         id: latest_ruby
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          minor_version="v$(cat .ruby-version | sed -r 's/\.[0-9]+$//g')"
-          version=$(curl -s "${GITHUB_API_URL}/repos/ruby/ruby/releases?per_page=100" | jq -r '.[].tag_name' | grep -v -e preview -e rc | grep "^${minor_version}" | sort -V | tail -n 1 | tr -d 'v')
+          setup_ruby_sha=$(grep -oE 'ruby/setup-ruby@[0-9a-f]{40}' .github/actions/setup-ruby/action.yaml | cut -d '@' -f 2)
+          minor_version=$(sed -r 's/\.[0-9]+$//g' .ruby-version)
+          version=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/ruby/setup-ruby/contents/ruby-builder-versions.json?ref=${setup_ruby_sha}" | jq -r --arg prefix "${minor_version}." '.ruby[] | select(startswith($prefix) and test("^[0-9.]+$"))' | sort -V | tail -n 1)
+          if [ -z "${version}" ]; then
+            echo "::error::ruby/setup-ruby@${setup_ruby_sha} does not support any Ruby ${minor_version} release"
+            exit 1
+          fi
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
   pull_request:
     runs-on: ubuntu-latest
@@ -33,10 +43,8 @@ jobs:
           LATEST: ${{ needs.preparation.outputs.latest_ruby_version }}
         run: |
           echo ${LATEST} > .ruby-version
-      # https://github.com/ruby/setup-ruby/releases/tag/v1.353.0
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
+      - uses: ./.github/actions/setup-ruby
         with:
-          bundler-cache: true
           rubygems: latest
       - name: update dependencies
         run: |

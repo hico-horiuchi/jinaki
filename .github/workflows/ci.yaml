@@ -12,10 +12,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      # https://github.com/ruby/setup-ruby/releases/tag/v1.353.0
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
-        with:
-          bundler-cache: true
+      - uses: ./.github/actions/setup-ruby
       # https://github.com/reviewdog/action-rubocop/releases/tag/v2.21.2
       - uses: reviewdog/action-rubocop@fcb74ba274da10b18d038d0bcddaae3518739634
         with:
@@ -31,10 +28,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      # https://github.com/ruby/setup-ruby/releases/tag/v1.353.0
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
-        with:
-          bundler-cache: true
+      - uses: ./.github/actions/setup-ruby
       - name: execute rspec
         run: bundle exec rspec
       - name: set coverage
@@ -44,6 +38,7 @@ jobs:
           echo "coverage=${coverage}" >> "${GITHUB_OUTPUT}"
       # https://github.com/actions/github-script/releases/tag/v7.0.1
       - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        if: github.actor != 'dependabot[bot]'
         env:
           COVERAGE: ${{ steps.coverage.outputs.coverage }}
         with:

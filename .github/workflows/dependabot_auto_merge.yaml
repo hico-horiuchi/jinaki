@@ -1,0 +1,16 @@
+name: Dependabot Auto Merge
+on:
+  pull_request:
+jobs:
+  auto_merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: enable auto merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "${PULL_REQUEST_URL}"
