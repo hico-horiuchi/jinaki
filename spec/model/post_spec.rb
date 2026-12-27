@@ -16,7 +16,7 @@ describe Jinaki::Model::Post do
 
     before do
       allow(ENV).to receive(:[]).and_call_original
-      allow(ENV).to receive(:[]).with('PUBLICATION_PERIOD_DAYS').and_return(publication_period_days.to_s)
+      allow(ENV).to receive(:[]).with('PUBLICATION_PERIOD_DAYS').and_return('7')
     end
 
     [
