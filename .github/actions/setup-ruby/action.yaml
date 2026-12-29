@@ -1,0 +1,13 @@
+name: Setup Ruby
+description: Set up Ruby and install gems with the pinned ruby/setup-ruby
+inputs:
+  rubygems:
+    description: The version of RubyGems passed to ruby/setup-ruby
+    default: default
+runs:
+  using: composite
+  steps:
+    - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      with:
+        bundler-cache: true
+        rubygems: ${{ inputs.rubygems }}
