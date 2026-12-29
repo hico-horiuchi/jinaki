@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /.github/actions/setup-ruby
     schedule:
-      interval: monthly
+      interval: weekly
     cooldown:
       default-days: 7
     allow:
