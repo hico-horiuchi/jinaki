@@ -8,13 +8,13 @@ module Jinaki
 
         case params[:kind]
         when 'post_create', 'post_update'
-          post_update(params)
+          share_and_notify(params)
         end
       end
 
       private
 
-      def post_update(params)
+      def share_and_notify(params)
         post = Model::Post.new(params[:post][:number])
 
         return if post.period_exceeded? || post.shared? || post.wip?
