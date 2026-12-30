@@ -18,7 +18,9 @@ jobs:
           persist-credentials: false
       - name: install cloudflared
         run: |
-          curl -Ls -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          source .github/cloudflared.env
+          curl -fLsS -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64"
+          echo "${CLOUDFLARED_SHA256}  /tmp/cloudflared" | sha256sum -c -
           chmod +x /tmp/cloudflared
           /tmp/cloudflared -v
       - name: configure git
