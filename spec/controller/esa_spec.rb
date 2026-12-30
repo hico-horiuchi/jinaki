@@ -8,8 +8,8 @@ describe Jinaki::Controller::Esa do
     let(:request_body) { { kind: }.to_json }
 
     [
-      ['post_create', nil],
-      ['post_update', :post_update],
+      ['post_create', :share_and_notify],
+      ['post_update', :share_and_notify],
       ['post_archive', nil],
       ['post_delete', nil],
       ['post_start_sharing', nil],
@@ -30,8 +30,8 @@ describe Jinaki::Controller::Esa do
     end
   end
 
-  describe '#post_update' do
-    subject { esa_controller.send(:post_update, params) }
+  describe '#share_and_notify' do
+    subject { esa_controller.send(:share_and_notify, params) }
 
     let(:post_model) { instance_double(Jinaki::Model::Post) }
     let(:slack_incoming_webhooks) { instance_double(Slack::Incoming::Webhooks) }
