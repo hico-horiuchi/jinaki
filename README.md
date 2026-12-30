@@ -53,11 +53,10 @@ Enter the following values and save it as active.
 | Filter | `^/日報/` |
 | URL | `https://<your-host>/esa/events` |
 | Secret | The same value as `ESA_SECRET_TOKEN` |
-| Event | on post update (WIP to ShipIt or ShipIt to ShipIt) |
+| Events | on post create (only ShipIt), on post update (WIP to ShipIt or ShipIt to ShipIt) |
 
 ![esa_webhook_setting.jpg](https://raw.githubusercontent.com/hico-horiuchi/jinaki/master/esa_webhook_setting.jpg)
 
-The screenshot also enables on post create, but jinaki does not currently process that event.
 Do not omit the filter, because jinaki does not check the category of a post itself.
 Signatures are verified only in production.
 Posts that are WIP, already shared, or past the publication period are neither shared nor notified.
