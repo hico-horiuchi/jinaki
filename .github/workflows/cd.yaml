@@ -4,6 +4,8 @@ on:
     branches:
       - master
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   delivery:
     runs-on: ubuntu-latest
@@ -18,7 +20,9 @@ jobs:
           persist-credentials: false
       - name: install cloudflared
         run: |
-          curl -Ls -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          source .github/cloudflared.env
+          curl -fLsS -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64"
+          echo "${CLOUDFLARED_SHA256}  /tmp/cloudflared" | sha256sum -c -
           chmod +x /tmp/cloudflared
           /tmp/cloudflared -v
       - name: configure git
@@ -28,15 +32,20 @@ jobs:
           git config --local user.name "${GITHUB_ACTOR}"
       - name: setup ssh client
         run: |
+          # Place the private key
           mkdir -p ~/.ssh
           echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_ecdsa
           chmod 400 ~/.ssh/id_ecdsa
+
+          # Pin the host key
+          echo 'ssh.hiconyan.app ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuoR8NL0B1g9BgIbXy+Qj06vhxkNthAHtM6c7f55zqY' > ~/.ssh/known_hosts
+
+          # Open the connection shared by later steps
           ssh \
             -fMN \
             -S ${SSH_CONTROL_PATH} \
             -i ~/.ssh/id_ecdsa \
             -o ProxyCommand="${SSH_PROXY_COMMAND}" \
-            -o StrictHostKeyChecking=no \
             hiconyan@ssh.hiconyan.app
       - name: setup dokku client
         run: |
@@ -47,19 +56,25 @@ jobs:
           chmod +x dokku
       - name: decrypt env file
         run: |
+          # Derive the passphrase from the private key
           PASS=$(cat ~/.ssh/id_ecdsa | shasum -a 256 | head -c 32)
+
+          # Decrypt the env file
           openssl enc -a -d -aes-256-cbc -pbkdf2 -in .env.enc -out .env -pass pass:${PASS}
+
+          # Commit the env file to deploy it
           git add -f .env
-          git commit -m ":unlock: Decrypt env file"
+          git commit -m ':unlock: Decrypt env file'
       - name: prepare app
         run: |
+          # Create the app unless it exists
           ret=0 && ./dokku apps:list | grep '^jinaki$' > /dev/null || ret=${?}
           if [[ ${ret} -ne 0 ]]; then
             ./dokku apps:create jinaki
           fi
       - name: deploy app to dokku
         run: |
-          git config core.sshCommand 'ssh -i ~/.ssh/id_ecdsa -o ProxyCommand="`echo "${SSH_PROXY_COMMAND}"`" -o StrictHostKeyChecking=no'
+          git config core.sshCommand 'ssh -i ~/.ssh/id_ecdsa -o ProxyCommand="`echo "${SSH_PROXY_COMMAND}"`"'
           git remote add dokku dokku@ssh.hiconyan.app:jinaki
           git push -f dokku master:main
       - name: configure mackerel-agent
