@@ -23,6 +23,7 @@ Rake タスクは `.env` の認証情報で実際の esa と WakaTime の API �
 - 処理は `App` → `Route` → `Controller` → `Model` → `Helper` の順に委譲し、`lib/jinaki.rb` はその逆順に読み込む
 - マウントの定義は `config.ru` と `spec/spec_helper.rb` の `app` の両方にあるため、変更するときは両方を更新する
 - Rake タスクの処理は `Rakefile` に直接書かれており、テストがない
+- cron のスケジュールは `app.json` の `cron` に定義されている
 - `PUBLICATION_PERIOD_DAYS` (既定 7) の計算は `Rakefile` と `Model::Post#period_exceeded?` の両方にあるため、変更するときは両方を更新する
 
 ### Webhook の設計上の要点
@@ -33,7 +34,7 @@ Rake タスクは `.env` の認証情報で実際の esa と WakaTime の API �
 
 ## 環境変数
 
-- 本番では CD が `.env.enc` を復号した `.env` を一緒にデプロイし、`DOKKU_APP_TYPE` がある場合に `Dotenv.load` で読み込む
+- 本番では CD が `.env.enc` を復号した `.env` を一緒にデプロイし、`RACK_ENV` が `development` の場合か、`DOKKU_APP_TYPE` がある場合に `Dotenv.load` で読み込む
 - 環境変数を追加するときは `.env.sample` / `app.json` / `.env.enc` を更新する
 - `.env.enc` の更新はユーザーに依頼する
 
