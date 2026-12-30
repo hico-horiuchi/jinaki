@@ -22,13 +22,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Get the latest release supported by the pinned ruby/setup-ruby
           setup_ruby_sha=$(grep -oE 'ruby/setup-ruby@[0-9a-f]{40}' .github/actions/setup-ruby/action.yaml | cut -d '@' -f 2)
           minor_version=$(sed -r 's/\.[0-9]+$//g' .ruby-version)
-          version=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/ruby/setup-ruby/contents/ruby-builder-versions.json?ref=${setup_ruby_sha}" | jq -r --arg prefix "${minor_version}." '.ruby[] | select(startswith($prefix) and test("^[0-9.]+$"))' | sort -V | tail -n 1)
-          if [ -z "${version}" ]; then
+          version=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/ruby/setup-ruby/contents/ruby-builder-versions.json?ref=${setup_ruby_sha}" | jq -r --arg prefix "${minor_version}." '
+            .ruby[]
+            | select(startswith($prefix))
+            | select(test("^[0-9.]+$"))
+          ' | sort -V | tail -n 1)
+
+          # Fail if no release is supported
+          if [[ -z "${version}" ]]; then
             echo "::error::ruby/setup-ruby@${setup_ruby_sha} does not support any Ruby ${minor_version} release"
             exit 1
           fi
+
+          # Set outputs
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: set latest cloudflared version
         id: latest_cloudflared

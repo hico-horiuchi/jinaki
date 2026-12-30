@@ -56,12 +56,18 @@ jobs:
           chmod +x dokku
       - name: decrypt env file
         run: |
+          # Derive the passphrase from the private key
           PASS=$(cat ~/.ssh/id_ecdsa | shasum -a 256 | head -c 32)
+
+          # Decrypt the env file
           openssl enc -a -d -aes-256-cbc -pbkdf2 -in .env.enc -out .env -pass pass:${PASS}
+
+          # Commit the env file to deploy it
           git add -f .env
           git commit -m ":unlock: Decrypt env file"
       - name: prepare app
         run: |
+          # Create the app unless it exists
           ret=0 && ./dokku apps:list | grep '^jinaki$' > /dev/null || ret=${?}
           if [[ ${ret} -ne 0 ]]; then
             ./dokku apps:create jinaki
