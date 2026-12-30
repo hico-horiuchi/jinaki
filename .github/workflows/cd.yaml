@@ -30,15 +30,20 @@ jobs:
           git config --local user.name "${GITHUB_ACTOR}"
       - name: setup ssh client
         run: |
+          # Place the private key
           mkdir -p ~/.ssh
           echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_ecdsa
           chmod 400 ~/.ssh/id_ecdsa
+
+          # Pin the host key
+          echo 'ssh.hiconyan.app ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuoR8NL0B1g9BgIbXy+Qj06vhxkNthAHtM6c7f55zqY' > ~/.ssh/known_hosts
+
+          # Open the connection shared by later steps
           ssh \
             -fMN \
             -S ${SSH_CONTROL_PATH} \
             -i ~/.ssh/id_ecdsa \
             -o ProxyCommand="${SSH_PROXY_COMMAND}" \
-            -o StrictHostKeyChecking=no \
             hiconyan@ssh.hiconyan.app
       - name: setup dokku client
         run: |
@@ -61,7 +66,7 @@ jobs:
           fi
       - name: deploy app to dokku
         run: |
-          git config core.sshCommand 'ssh -i ~/.ssh/id_ecdsa -o ProxyCommand="`echo "${SSH_PROXY_COMMAND}"`" -o StrictHostKeyChecking=no'
+          git config core.sshCommand 'ssh -i ~/.ssh/id_ecdsa -o ProxyCommand="`echo "${SSH_PROXY_COMMAND}"`"'
           git remote add dokku dokku@ssh.hiconyan.app:jinaki
           git push -f dokku master:main
       - name: configure mackerel-agent
