@@ -29,7 +29,7 @@ Rake タスクは `.env` の認証情報で実際の esa と WakaTime の API �
 
 - `Rack::EsaWebhooks` による署名検証は production でのみ有効である
 - 日報への絞り込みは esa の Webhook 設定の Filter (`^/日報/`) に依存し、コードではカテゴリを判定しない
-- esa の Webhook 設定では on post create も有効だが、`Controller::Esa` は `post_update` のみを処理する
+- `Controller::Esa` は `post_create` と `post_update` を同じ処理 (`post_update` メソッド) で扱い、他のイベントは無視する
 
 ## 環境変数
 

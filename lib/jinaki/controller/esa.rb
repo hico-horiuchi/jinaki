@@ -7,7 +7,7 @@ module Jinaki
         params = JSON.parse(request.body.read, symbolize_names: true)
 
         case params[:kind]
-        when 'post_update'
+        when 'post_create', 'post_update'
           post_update(params)
         end
       end

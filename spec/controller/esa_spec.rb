@@ -8,7 +8,7 @@ describe Jinaki::Controller::Esa do
     let(:request_body) { { kind: }.to_json }
 
     [
-      ['post_create', nil],
+      ['post_create', :post_update],
       ['post_update', :post_update],
       ['post_archive', nil],
       ['post_delete', nil],
